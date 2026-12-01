@@ -1,0 +1,68 @@
+/* Self-hosted fonts (in this same folder) — the site works without Google Fonts.
+   If a file is missing, the serif fallbacks in style.css take over. */
+
+@font-face {
+  font-family: 'Great Vibes';
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url('GreatVibes-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url('Amiri-400-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url('Amiri-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal; font-weight: 700; font-display: swap;
+  src: url('Amiri-700-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'Amiri';
+  font-style: normal; font-weight: 700; font-display: swap;
+  src: url('Amiri-700-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+@font-face {
+  font-family: 'Jameel Noori Nastaleeq';
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url('JameelNooriNastaliq.woff2') format('woff2');
+}
+/* Noto Nastaliq Urdu stays as the fallback if Jameel Noori does not load */
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  font-style: normal; font-weight: 400; font-display: swap;
+  src: url('NotoNastaliqUrdu-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Noto Nastaliq Urdu';
+  font-style: normal; font-weight: 600; font-display: swap;
+  src: url('NotoNastaliqUrdu-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal; font-weight: 500; font-display: swap;
+  src: url('CormorantGaramond-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: normal; font-weight: 600; font-display: swap;
+  src: url('CormorantGaramond-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic; font-weight: 500; font-display: swap;
+  src: url('CormorantGaramond-500Italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cormorant Garamond';
+  font-style: italic; font-weight: 600; font-display: swap;
+  src: url('CormorantGaramond-600Italic.woff2') format('woff2');
+}

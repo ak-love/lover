@@ -1,0 +1,341 @@
+/* ---------- basics ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  background: linear-gradient(160deg, #e8cfc4, #d9b8a8 55%, #c9a18f);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  color: #5c2a35;
+  overflow: hidden;
+}
+/* phone-shaped column in the middle — on a PC it sits centred like a card, on Android it fills the screen */
+#stage {
+  position: relative; width: 100%; max-width: 480px; height: 100vh; height: 100dvh;
+  margin: 0 auto; overflow: hidden; background: #fffaf3;
+  box-shadow: 0 0 60px rgba(90, 40, 40, .35);
+}
+.screen { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s; }
+.screen.show { opacity: 1; visibility: visible; }
+.paper { background: radial-gradient(circle at 50% 28%, #fffdfb, #fff6ef 70%, #f9e8dd); }
+/* the real golden arch scene from the video, full screen — border, swans, roses */
+.screen.arch {
+  background-image: url("arch-scene.jpg");
+  background-size: cover; background-position: center top; background-repeat: no-repeat;
+}
+
+/* ---------- top controls (small, tucked in the corners) ---------- */
+#langSwitch {
+  position: absolute; top: 8px; left: 8px; z-index: 30;
+  display: flex; border-radius: 20px; overflow: hidden;
+  box-shadow: 0 2px 10px rgba(90, 40, 40, .25); border: 1px solid #d9b9a6;
+}
+.lang {
+  font-family: inherit; font-size: .68rem; padding: 4px 9px; border: none; cursor: pointer;
+  background: rgba(255, 250, 246, .92); color: #7a1228;
+}
+.lang.active { background: #7a1228; color: #fff; }
+#music {
+  position: absolute; top: 8px; right: 8px; z-index: 30; width: 34px; height: 34px;
+  border-radius: 50%; border: none; cursor: pointer; background: #7a1228;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .3); display: flex; align-items: center; justify-content: center;
+}
+#music img { width: 18px; height: 18px; pointer-events: none; }
+
+/* ---------- envelope ---------- */
+#intro { background: #fbeee8; cursor: pointer; }
+#intro img, #intro video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* the video never takes a tap itself, so the browser's own play button and
+   controls can never flash over it — the tap goes to the page, which starts
+   the video, and the poster only fades out once it is really playing */
+#vid { opacity: 0; transition: opacity .3s; pointer-events: none; }
+#vid.on { opacity: 1; }
+.tap {
+  position: absolute; bottom: 8%; left: 0; width: 100%; text-align: center;
+  font-size: 1.25rem; letter-spacing: .12em; color: #7a1228;
+  animation: pulse 2s infinite; text-shadow: 0 1px 6px #fff; pointer-events: none;
+}
+@keyframes pulse { 50% { opacity: .35; } }
+
+/* ---------- real PNG decorations (transparent backgrounds, placed with CSS) ---------- */
+.frame {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  pointer-events: none; z-index: 1;
+}
+.garland { width: 72%; max-width: 260px; }
+.swans { width: 46%; max-width: 170px; }
+.inshallah {
+  font-family: "Great Vibes", cursive; font-size: 2.1rem; color: #b98a3e; line-height: 1.2;
+  /* a soft light halo, so the gold letters stay readable on the dark lake */
+  text-shadow: 0 0 14px rgba(255, 253, 251, 0.95), 0 0 28px rgba(255, 253, 251, 0.85), 0 1px 3px rgba(120, 88, 30, 0.35);
+}
+body[data-lang="ur"] .inshallah { font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; font-size: 1.4rem; line-height: 1.9; }
+
+/* ---------- text pages ----------
+   On the arch pages the content sits inside the golden arch: big bottom
+   padding keeps every line above the swans and roses at the bottom.
+   The content sits ABOVE the petals and balloons (z-index 4 over their 3),
+   so a falling petal or balloon can never cover a word — it falls behind
+   the text. The content itself takes no taps (pointer-events none) so a
+   petal or balloon behind it can still be dragged; only the buttons take
+   taps. */
+.content {
+  position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; padding: 15% 12% 30% 12%; gap: 10px;
+  overflow-y: auto; pointer-events: none;
+}
+.content button { pointer-events: auto; }
+#ask .content { padding: 16% 11% 10% 11%; }
+/* a very light colour under the smaller text, so every line stays readable
+   even where it falls on the dark flowers, the swans or the lake */
+.counter, .question, #done .sub, #done .bism {
+  background: rgba(255, 253, 251, 0.72);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  border-radius: 14px;
+  padding: 8px 16px;
+  box-shadow: 0 2px 14px rgba(90, 40, 40, 0.10);
+}
+.counter { padding: 5px 16px; border-radius: 20px; }
+.bism { font-family: "Amiri", serif; font-size: 1.2rem; color: #8a6a2f; direction: rtl; line-height: 2; }
+.salam {
+  font-family: "Great Vibes", cursive; font-weight: 400;
+  font-size: clamp(2.6rem, 12vw, 3.6rem); color: #b08a2e; line-height: 1.25;
+  /* a soft light halo, so the gold letters stay readable on the dark vines */
+  text-shadow: 0 0 14px rgba(255, 253, 251, 0.95), 0 0 28px rgba(255, 253, 251, 0.85), 0 1px 3px rgba(120, 88, 30, 0.35);
+}
+body[data-lang="ur"] .salam { font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; font-size: clamp(1.7rem, 8vw, 2.3rem); line-height: 1.9; }
+.div { width: 58%; max-width: 230px; }
+.sub { font-size: 1.15rem; line-height: 1.6; color: #6b4a4f; max-width: 320px; }
+.sub.small { font-size: .95rem; }
+.names {
+  font-style: italic; font-weight: 600; font-size: clamp(1.7rem, 8vw, 2.3rem);
+  color: #b08a2e; display: flex; flex-direction: column; align-items: center; line-height: 1.35;
+  /* a soft light halo, so the gold letters stay readable on the dark vines */
+  text-shadow: 0 0 14px rgba(255, 253, 251, 0.95), 0 0 28px rgba(255, 253, 251, 0.85), 0 1px 3px rgba(120, 88, 30, 0.35);
+}
+.names em { font-family: "Great Vibes", cursive; font-style: normal; font-size: 1.7rem; color: #b98a3e; line-height: 1.1; }
+body[data-lang="ur"] .names { font-style: normal; font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; font-size: clamp(1.3rem, 6.5vw, 1.8rem); line-height: 1.9; }
+body[data-lang="ur"] .names em { font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; font-size: 1.25rem; }
+.counter { font-size: .95rem; letter-spacing: .18em; text-transform: uppercase; color: #b98a3e; }
+/* each question has its own real PNG and its own styling:
+   Q1 — gold rings, inside the floral frame
+   Q2 — a red rose, on the golden arch scene
+   Q3 — a gold heart, inside a double gold border */
+.qart { display: none; width: 46%; max-width: 175px; margin: 2px auto 0; }
+#ask.q1 #qart-rings { display: block; }
+#ask.q2 #qart-rose { display: block; }
+#ask.q3 #qart-heart { display: block; }
+#ask:not(.q1) .frame { display: none; }
+.q3frame {
+  display: none; position: absolute; inset: 4% 5%; z-index: 1; pointer-events: none;
+  border: 3px double #c9a662; border-radius: 18px;
+  box-shadow: inset 0 0 0 4px #fffdfb, inset 0 0 0 6px #e8d5a8;
+}
+#ask.q3 .q3frame { display: block; }
+.question {
+  font-weight: 600; font-size: clamp(1.45rem, 7vw, 1.95rem); line-height: 1.45; color: #5c2a35;
+  min-height: 4.6em; display: flex; align-items: center; justify-content: center;
+  transition: opacity .35s ease; max-width: 340px;
+}
+body[data-lang="ur"] .question { line-height: 1.9; font-size: clamp(1.15rem, 5.5vw, 1.55rem); }
+.question.fade { opacity: 0; }
+
+/* ---------- buttons ---------- */
+button { font-family: inherit; cursor: pointer; border: none; }
+.gold {
+  margin-top: 8px; padding: 12px 38px; font-size: 1.2rem; color: #fff;
+  background: linear-gradient(135deg, #c9a662, #a97b30); border-radius: 30px;
+  box-shadow: 0 4px 14px rgba(150, 110, 40, .35);
+}
+.gold:active { transform: scale(.97); }
+.arena { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; }
+/* Yes has its own row — No can never reach it */
+.yesZone { height: 78px; display: flex; align-items: center; justify-content: center; }
+.yes {
+  padding: 13px 42px; font-size: 1.35rem; font-weight: 600; color: #fff;
+  background: linear-gradient(135deg, #a8213a, #7a1228); border-radius: 30px;
+  animation: glow 1.6s infinite;
+}
+.yes.pop { animation: pop .35s; }
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(201, 162, 39, .55), 0 0 4px rgba(168, 33, 58, .4); transform: scale(1); }
+  50% { box-shadow: 0 0 26px rgba(201, 162, 39, .95), 0 0 34px rgba(168, 33, 58, .75); transform: scale(1.06); }
+}
+@keyframes pop { 50% { transform: scale(1.18); } }
+/* The box No lives in. It is INVISIBLE — no border, no colour — just empty
+   space where No can run. It is in normal page flow (so always on screen),
+   and the button is positioned only inside it. */
+.noZone {
+  position: relative; height: 200px; overflow: visible;
+}
+.no {
+  position: absolute; padding: 9px 24px; font-size: 1.05rem; color: #6b4a4f;
+  background: #f1ddd5; border: 1px solid #d9b9a6; border-radius: 22px;
+  transition: left .25s ease, top .25s ease, transform .25s ease; white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(90, 40, 40, .12);
+}
+
+/* ---------- floating hearts + beating heart (congratulations) ----------
+   The hearts are drawn on a canvas in our own colours — gold, burgundy and
+   rose on ivory — the same kind of animation as the anniversary tunnel,
+   but coloured to match this invitation. */
+#hearts-canvas { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.beat-heart {
+  width: 92px; margin: 2px auto 0;
+  filter: drop-shadow(0 0 14px rgba(201, 162, 39, .55));
+  animation: heartbeat 1.3s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.25); }
+  28% { transform: scale(0.95); }
+  42% { transform: scale(1.15); }
+  56% { transform: scale(1); }
+}
+/* hearts that burst out of the Yes button when it is pressed */
+#burst { position: absolute; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+.burst-heart { position: absolute; pointer-events: none; animation: burst 1s ease-out forwards; }
+@keyframes burst {
+  0% { transform: translate(-50%, -50%) scale(.4) rotate(0deg); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(25deg); opacity: 0; }
+}
+
+/* ---------- balloons + petals (congratulations) ---------- */
+#balloons, #petals { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+/* a balloon can be dragged up and down (and side to side) with a finger:
+   while it is held, its rise pauses; let go and it floats up again from
+   where you left it */
+.bal {
+  position: absolute; bottom: -320px; pointer-events: auto; touch-action: none; cursor: grab;
+  animation: rise linear forwards, wobble 1.2s ease-in-out infinite;
+}
+.bal.drag { cursor: grabbing; animation-play-state: paused; }
+@keyframes wobble {
+  0%, 100% { margin-left: 0; }
+  50% { margin-left: 12px; }
+}
+@keyframes rise {
+  0% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-60vh) rotate(4deg); }
+  100% { transform: translateY(-135vh) rotate(-4deg); }
+}
+.petal {
+  position: absolute; top: -40px; pointer-events: auto; touch-action: none; cursor: grab;
+  animation: petalFall linear forwards;
+}
+.petal.drag { cursor: grabbing; animation-play-state: paused; }
+/* a real rose petal falling: it flutters down, swaying side to side and
+   slowly turning, like a petal on the air — never a straight drop */
+@keyframes petalFall {
+  0% { transform: translate(0, 0) rotate(var(--rot, 0deg)); opacity: 0; }
+  6% { opacity: 1; }
+  25% { transform: translate(var(--sway, 18px), 28vh) rotate(calc(var(--rot, 0deg) + 45deg)); }
+  50% { transform: translate(calc(var(--sway, 18px) * -1), 55vh) rotate(calc(var(--rot, 0deg) + 100deg)); }
+  75% { transform: translate(var(--sway, 18px), 82vh) rotate(calc(var(--rot, 0deg) + 160deg)); }
+  100% { transform: translate(0, 108vh) rotate(calc(var(--rot, 0deg) + 220deg)); opacity: .95; }
+}
+
+/* Urdu layout: right-to-left text flow. Nastaliq is taller than the Latin
+   text, so Urdu gets slightly smaller type and tighter gaps, and the content
+   gets a little more room — so the words always stay inside the border,
+   in both languages, with the same padding. */
+body[data-lang="ur"] .content { padding: 12% 12% 26% 12%; gap: 6px; }
+body[data-lang="ur"] #ask .content { padding: 11% 11% 8% 11%; gap: 6px; }
+body[data-lang="ur"] .sub { line-height: 2; font-size: 1.05rem; font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; }
+body[data-lang="ur"] .counter { letter-spacing: 0; font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; }
+body[data-lang="ur"] .gold, body[data-lang="ur"] .yes, body[data-lang="ur"] .no,
+body[data-lang="ur"] .tap { font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; line-height: 2; }
+body[data-lang="ur"] .bism { font-size: 1.35rem; }
+
+/* ---------- the "something is coming" wait (5 seconds) ---------- */
+.waitnum {
+  font-family: "Great Vibes", cursive; font-size: 4.4rem; line-height: 1; color: #b08a2e;
+  text-shadow: 0 1px 3px rgba(120, 88, 30, .3);
+}
+body[data-lang="ur"] .waitnum { font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; font-size: 3rem; line-height: 1.9; }
+.waitbar { width: 70%; max-width: 260px; height: 8px; border-radius: 4px; background: #f1ddd5; overflow: hidden; }
+.waitbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c9a662, #a97b30); }
+
+/* ---------- the "I already knew it" pop-up (2 seconds) ---------- */
+#popup {
+  position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: rgba(90, 40, 40, .35);
+  opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s;
+}
+#popup.show { opacity: 1; visibility: visible; }
+.popcard {
+  background: #fffdfb; border: 2px solid #c9a662; border-radius: 22px;
+  padding: 24px 22px 20px; text-align: center; max-width: 320px; width: 100%;
+  box-shadow: 0 12px 40px rgba(90, 40, 40, .35);
+  transform: scale(.9); transition: transform .35s ease;
+}
+#popup.show .popcard { transform: scale(1); }
+.popcard img.smiley { width: 118px; height: 118px; }
+.popcard img.prose { width: 92px; margin-top: -14px; }
+.poptext {
+  font-family: "Great Vibes", cursive; font-size: 2.1rem; line-height: 1.2; color: #b08a2e; margin-top: 4px;
+  text-shadow: 0 1px 3px rgba(120, 88, 30, .3);
+}
+body[data-lang="ur"] .poptext { font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; font-size: 1.5rem; line-height: 2; }
+
+/* ---------- the 3D heart tunnel (after the third Yes) ----------
+   The anniversary animation, recoloured to this invitation: golden,
+   burgundy and rose hearts flying towards you in a tunnel, the light
+   growing, then a flash — and the congratulations appear. The canvas is
+   the size of the stage, so it stays fast on a phone. */
+#tunnel-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 35;
+  display: none; background: #18040c;
+}
+#tunnel-canvas.on { display: block; }
+#flash-overlay {
+  position: absolute; inset: 0; z-index: 36; pointer-events: none;
+  background: radial-gradient(circle at center, #fffbe8, #ffffff);
+  opacity: 0;
+}
+#cinematic-text {
+  position: absolute; top: 50%; left: 50%; z-index: 37; pointer-events: none;
+  transform: translate(-50%, -50%) scale(.85); text-align: center; width: 92%;
+  opacity: 0; transition: opacity .6s ease, transform .6s ease;
+  /* a dark colour behind the words, so they read clearly against the
+     bright pink and gold hearts flying past — the light text was lost on
+     the bright tunnel */
+  background: rgba(30, 4, 12, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  border-radius: 22px;
+  padding: 20px 24px;
+}
+#cinematic-text.visible { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+#cinematic-text .sub-line {
+  display: block; font-size: .8rem; font-weight: 700; letter-spacing: .35em;
+  color: #fff; margin-bottom: .5rem;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .8), 0 0 20px rgba(212, 175, 55, .7);
+}
+#cinematic-text .main-line {
+  display: block; font-family: "Great Vibes", cursive; font-size: 3rem; line-height: 1.1;
+  /* changed from white to a rich bright gold — white was lost on the
+     bright hearts, gold reads clearly on the dark panel */
+  color: #ffd97a; text-shadow: 0 4px 15px rgba(0, 0, 0, .9), 0 0 30px rgba(212, 175, 55, .9);
+}
+body[data-lang="ur"] #cinematic-text .sub-line { letter-spacing: 0; font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; font-size: 1rem; }
+body[data-lang="ur"] #cinematic-text .main-line { font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; font-size: 2.2rem; line-height: 1.8; }
+
+/* ---------- back to the envelope (appears ~10s after congratulations) ----------
+   A small button in the bottom corner of the congratulations page: back to
+   the envelope, to start the whole thing again. */
+.home-btn {
+  position: absolute; bottom: 14px; right: 14px; z-index: 25;
+  padding: 8px 16px; border-radius: 20px; border: 1px solid #c9a662; cursor: pointer;
+  background: rgba(255, 250, 246, .94); color: #7a1228;
+  font-family: inherit; font-size: .85rem; letter-spacing: .04em;
+  box-shadow: 0 2px 12px rgba(90, 40, 40, .3);
+  opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s;
+}
+.home-btn.show { opacity: 1; visibility: visible; }
+body[data-lang="ur"] .home-btn { font-family: "Jameel Noori Nastaleeq", "Noto Nastaliq Urdu", serif; line-height: 1.8; }
+
+@media (prefers-reduced-motion: reduce) {
+  .yes, .tap { animation: none; }
+  .bal, .petal { animation-duration: 0.01s !important; }
+}

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nikah Proposal — Hamza &amp; Anamta</title>
+<meta name="description" content="An Islamic nikah proposal invitation.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-lang="en">
+<div id="stage">
+
+  <!-- Language switch: both variants are built in. Change DEFAULT_LANG in config.js to pick the one that opens first. -->
+  <div id="langSwitch" role="group" aria-label="Language">
+    <button id="langEn" type="button" class="lang active">EN</button>
+    <button id="langUr" type="button" class="lang">اردو</button>
+  </div>
+
+  <!-- Music button (fixed corner). Paused at start — tap to play. Song starts at 0:37 and loops. -->
+  <button id="music" type="button" aria-label="Play music" aria-pressed="false">
+    <img id="musicIcon" src="sound-off.png" alt="">
+  </button>
+  <audio id="song" src="song.mp3" loop preload="auto"></audio>
+
+  <!-- 1. ENVELOPE — tap to play the opening video. The video is loaded in the
+       background from the moment the page opens, so it starts at once; it
+       never takes the tap itself, so no player button can flash over it. -->
+  <section id="intro" class="screen show" role="button" tabindex="0" aria-label="Tap to open the envelope">
+    <img id="poster" src="envelope-poster.png" alt="A sealed envelope">
+    <video id="vid" src="envelope.mp4" poster="envelope-poster.png"
+      playsinline preload="auto" disablepictureinpicture controlslist="nodownload noplaybackrate"></video>
+    <p id="tapHint" class="tap"></p>
+  </section>
+
+  <!-- 2. GREETING — the golden arch scene from the video is the background -->
+  <section id="greet" class="screen paper arch">
+    <div class="content">
+      <img class="garland" src="floral-arch.png" alt="">
+      <p id="bism" class="bism"></p>
+      <h1 id="salam" class="salam"></h1>
+      <img class="div" src="divider.png" alt="">
+      <h2 class="names"><span id="n1"></span><em>&amp;</em><span id="n2"></span></h2>
+      <p id="salamSub" class="sub"></p>
+      <button id="nextBtn" type="button" class="gold"></button>
+    </div>
+  </section>
+
+  <!-- 2b. WAIT — "something is coming": 5 seconds of suspense, then the questions.
+       Tap anywhere to skip the wait. -->
+  <section id="wait" class="screen paper arch">
+    <div class="content">
+      <img class="garland" src="floral-arch.png" alt="">
+      <h1 id="waitTitle" class="salam"></h1>
+      <img class="div" src="divider.png" alt="">
+      <p id="waitSub" class="sub"></p>
+      <p id="waitNum" class="waitnum">5</p>
+      <div class="waitbar"><i id="waitBar"></i></div>
+    </div>
+  </section>
+
+  <!-- 3. QUESTIONS — each question has its own real PNG and its own styling,
+       but they all share the golden arch scene, like the congratulations:
+       Q1 gold rings in the floral frame, Q2 a red rose on the arch,
+       Q3 a gold heart in a double gold border. -->
+  <section id="ask" class="screen paper arch">
+    <img class="frame" src="floral-frame.png" alt="">
+    <div class="q3frame"></div>
+    <div class="content">
+      <p id="counter" class="counter"></p>
+      <img class="div" src="divider.png" alt="">
+      <h2 id="question" class="question"></h2>
+      <img id="qart-rings" class="qart" src="qart-rings.png" alt="Gold wedding rings">
+      <img id="qart-rose" class="qart" src="qart-rose.png" alt="A red rose">
+      <img id="qart-heart" class="qart" src="qart-heart.png" alt="A golden heart">
+      <div class="arena">
+        <!-- Yes lives in its own row, so No can never touch it -->
+        <div class="yesZone"><button id="yesBtn" type="button" class="yes"></button></div>
+        <!-- No lives ONLY inside this box. It moves inside the box, never out of it. -->
+        <div class="noZone" id="noZone"><button id="noBtn" type="button" class="no"></button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. CONGRATULATIONS — the golden arch scene from the video is the background -->
+  <section id="done" class="screen paper arch">
+    <canvas id="hearts-canvas"></canvas>
+    <div id="balloons"></div>
+    <div class="content">
+      <h1 id="cTitle" class="salam"></h1>
+      <img class="div" src="divider.png" alt="">
+      <p id="cSub" class="sub"></p>
+      <h2 class="names"><span id="c1"></span><em>&amp;</em><span id="c2"></span></h2>
+      <img class="beat-heart" src="qart-heart.png" alt="A golden heart">
+      <p id="dua" class="bism"></p>
+      <p id="duaSub" class="sub small"></p>
+      <p id="inshallah" class="inshallah"></p>
+    </div>
+    <!-- after about ten seconds on the congratulations page, a small button
+         appears in the bottom corner: back to the envelope, to start again -->
+    <button id="homeBtn" type="button" class="home-btn" aria-label="Back to the envelope"></button>
+  </section>
+
+  <!-- hearts that burst out of the Yes button -->
+  <div id="burst"></div>
+  <!-- real rose petals, falling. They live on the stage (not inside one
+       screen) so they can fall on a Yes on the question pages too, and on
+       the congratulations page. -->
+  <div id="petals"></div>
+  <!-- 5. POP-UP — after the third "Qubool Hai": a smiley with a red rose,
+       "I already knew it!", then it disappears on its own after 2 seconds. -->
+  <div id="popup" role="status" aria-live="polite">
+    <div class="popcard">
+      <img class="smiley" src="smiley.png" alt="A smiling face with hearts for eyes">
+      <img class="prose" src="qart-rose.png" alt="A red rose">
+      <p id="popText" class="poptext"></p>
+    </div>
+  </div>
+
+  <!-- 3D HEART TUNNEL — the anniversary animation, used here after the third
+       Yes: golden, burgundy and rose hearts fly towards you in a tunnel,
+       the light grows, a flash, and then the congratulations appear. -->
+  <canvas id="tunnel-canvas"></canvas>
+  <div id="cinematic-text"><span class="sub-line"></span><span class="main-line"></span></div>
+  <div id="flash-overlay"></div>
+
+</div>
+<script src="config.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
